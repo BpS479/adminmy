@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>User Page</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+    .message { background: #f1f1f1; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+  </style>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+</head>
+<body>
+  <h2>📰 Admin တင်ထားတဲ့ စာများ</h2>
+  <div id="messages">Loading...</div>
+
+  <script>
+    // Firebase configuration (Admin နဲ့တူအောင်ထည့်ပါ)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJbonLiAUcESdm1cFTj0J2psJLOhn4pqg",
+      authDomain: "my-admin-3272c.firebaseapp.com",
+      projectId: "my-admin-3272c",
+  // storageBucket should use the default appspot.com domain for Firebase Storage
+  storageBucket: "my-admin-3272c.appspot.com",
+      messagingSenderId: "463555662601",
+      appId: "1:463555662601:web:670357ed1edc62003239d8"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Firestore မှ message တွေကို လက်ရှိအချိန်အလိုက် ပြ
+    db.collection('messages')
+      .orderBy('timestamp', 'desc')
+      .onSnapshot(snapshot => {
+        const container = document.getElementById('messages');
+        container.innerHTML = ''; // clear old
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const div = document.createElement('div');
+          div.className = 'message';
+          div.textContent = data.message || '(စာမရှိပါ)';
+          container.appendChild(div);
+        });
+
+        if (snapshot.empty) {
+          container.innerHTML = '<p>📭 မရှိသေးပါ</p>';
+        }
+      });
+  </script>
+</body>
+</html>
